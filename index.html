@@ -148,7 +148,16 @@ textarea.input{padding:12px 14px;min-height:80px;resize:vertical}
 .cal span.miss,.calkey.miss{border:2px dashed var(--line);color:var(--muted)}
 .cal span.today{box-shadow:0 0 0 2px var(--ink)}
 .cal span.tap{cursor:pointer;outline:2px dashed color-mix(in srgb,var(--fire) 45%,transparent);outline-offset:-2px}
-.cal span.tap.hecho{outline:none}
+.cal span.tap.hecho,.cal span.tap.jl,.cal span.tap.jr{outline:none}
+.cal{column-gap:0}
+.cal span{aspect-ratio:auto;height:40px;margin:0 3px}
+.cal span.jl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.cal span.jr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.calsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.calsum:empty{display:none}
+.calsum div{display:flex;align-items:baseline;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.calsum b{font-size:24px}
+.calsum span{font-size:13px;font-weight:700;color:var(--muted)}
 .calkey{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;box-sizing:border-box}
 .gst{margin-bottom:12px}
 .flamebox.freebox{width:60px;height:60px;margin:0 2px;border-radius:20px;background:color-mix(in srgb,var(--hc) 16%,transparent);border:2px solid color-mix(in srgb,var(--hc) 40%,transparent)}
@@ -1996,7 +2005,7 @@ function streaksSheet(){
 /* ============ Estructura principal ============ */
 const ICON_GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const ICON_INVITE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
-const APP_VERSION = 'v91'; // va junto con CACHE en sw.js: se suben juntos en cada versión
+const APP_VERSION = 'v92'; // va junto con CACHE en sw.js: se suben juntos en cada versión
 // Torneos ya no tiene pestaña propia: se entra desde el grupo, así que en la barra queda marcado Grupo.
 const navTab = () => S.tab === 'torneos' ? 'grupo' : S.tab;
 const TAB_NAMES = { hoy: 'Hoy', grupo: 'Amigos', torneos: 'Torneos', rutinas: 'Rutinas', perfil: 'Perfil' };
@@ -2246,6 +2255,7 @@ function calendarSheet(h, startMonth){
       : `<div class="calstats"><div><b>${h.streak}</b><span>🔥 racha</span></div><div><b>${h.best || h.streak}</b><span>🏆 récord</span></div><div><b>${pct === null ? '–' : pct + '%'}</b><span>✅ último mes</span></div></div>
       <p class="small muted" style="margin:10px 0 0;text-align:center">🧊 ${h.ice}/${h.max_ice} hielitos · ⌛ ${h.left_for_ice === 1 ? 'falta 1 día' : `faltan ${h.left_for_ice} días`} para el próximo</p>`}
     <div class="row between section" style="align-items:center"><button class="link" id="cal-prev" aria-label="Mes anterior">‹ Anterior</button><b id="cal-title"></b><button class="link" id="cal-next" aria-label="Mes siguiente">Siguiente ›</button></div>
+    <div class="calsum" id="cal-sum"></div>
     <div class="cal" id="cal"></div>
     ${h.free ? '' : `<p class="small" style="margin:12px 0 0">🧠 ${h.streak >= 66 ? '¡Pasaste los 66 días! Según la ciencia, este hábito ya es automático.' : `Día ${h.streak} de 66. Un estudio del University College London encontró que un hábito tarda en promedio 66 días en volverse automático.`}</p>`}
     ${h.kind !== 'evitar' ? '<p class="small muted" style="margin:10px 0 0">👆 Tocá cualquier día para editarlo: anotarlo, deshacerlo o sumarle una foto. Si un día viejo queda pegado a tu racha, suma.</p>' : ''}
@@ -2256,10 +2266,17 @@ function calendarSheet(h, startMonth){
     const y = cur.getFullYear(), m = cur.getMonth(), n = new Date(y, m + 1, 0).getDate();
     $('#cal-title', el).textContent = `${MONTHS[m][0].toUpperCase()}${MONTHS[m].slice(1)} ${y}`;
     let html = DAYS.map(d => `<em>${d}</em>`).join('') + '<span class="no"></span>'.repeat(cur.getDay());
+    // Los días seguidos de racha (hecho, hielito o descanso) se unen en una banda por semana.
+    const on = (day) => day <= today && ['hecho', 'pintado', 'hielo', 'descanso'].includes(by[day]);
+    const pre = `${y}-${String(m + 1).padStart(2, '0')}-`;
+    const mh = Object.keys(by).filter(d => d.startsWith(pre) && d <= today);
+    const nDone = mh.filter(d => by[d] === 'hecho' || by[d] === 'pintado').length, nIce = mh.filter(d => by[d] === 'hielo').length;
+    $('#cal-sum', el).innerHTML = h.free ? '' : `<div><b class="num">${nDone}</b><span>${nDone === 1 ? 'día hecho' : 'días hechos'}</span></div><div><b class="num">${nIce}</b><span>${nIce === 1 ? 'hielito usado' : 'hielitos usados'}</span></div>`;
     for (let d = 1; d <= n; d++){
       const day = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, k = by[day];
       const miss = !k && day < today && day >= first && h.days.includes(new Date(y, m, d).getDay());
-      html += `<span data-cd="${day}" class="${k === 'hecho' || k === 'pintado' ? 'hecho' : k === 'hielo' ? 'hielo' : k === 'descanso' ? 'descanso' : (k === 'falla' || miss) ? 'miss' : ''} ${day === today ? 'today' : ''} ${day > today ? 'fut' : ''} ${day <= today && day >= addDays(today, -366) && h.kind !== 'evitar' ? 'tap' : ''}"${k === 'hecho' || k === 'pintado' ? ` style="background:${intensColor(hc, iBy[day])}${iBy[day] === 1 ? ';color:var(--ink)' : ''}"` : ''}>${d}</span>`;
+      const wd = new Date(y, m, d).getDay(), join = !on(day) ? '' : `${wd > 0 && d > 1 && on(addDays(day, -1)) ? 'jl' : ''} ${wd < 6 && d < n && on(addDays(day, 1)) ? 'jr' : ''}`;
+      html += `<span data-cd="${day}" class="${join} ${k === 'hecho' || k === 'pintado' ? 'hecho' : k === 'hielo' ? 'hielo' : k === 'descanso' ? 'descanso' : (k === 'falla' || miss) ? 'miss' : ''} ${day === today ? 'today' : ''} ${day > today ? 'fut' : ''} ${day <= today && day >= addDays(today, -366) && h.kind !== 'evitar' ? 'tap' : ''}"${k === 'hecho' || k === 'pintado' ? ` style="background:${intensColor(hc, iBy[day])}${iBy[day] === 1 ? ';color:var(--ink)' : ''}"` : ''}>${d}</span>`;
     }
     $('#cal', el).innerHTML = html;
     $('#cal-prev', el).style.visibility = cur > minMonth ? '' : 'hidden';
