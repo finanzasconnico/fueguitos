@@ -1996,7 +1996,7 @@ function streaksSheet(){
 /* ============ Estructura principal ============ */
 const ICON_GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const ICON_INVITE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
-const APP_VERSION = 'v90'; // va junto con CACHE en sw.js: se suben juntos en cada versión
+const APP_VERSION = 'v91'; // va junto con CACHE en sw.js: se suben juntos en cada versión
 // Torneos ya no tiene pestaña propia: se entra desde el grupo, así que en la barra queda marcado Grupo.
 const navTab = () => S.tab === 'torneos' ? 'grupo' : S.tab;
 const TAB_NAMES = { hoy: 'Hoy', grupo: 'Amigos', torneos: 'Torneos', rutinas: 'Rutinas', perfil: 'Perfil' };
@@ -2324,7 +2324,8 @@ async function nudgeMates(b){
 }
 
 // Novedades: se muestran una sola vez (cambiar NEWS.id para anunciar algo nuevo).
-const NEWS = { id: '2026-11-25', title: '✨ Novedades en Fueguitos', items: [
+const NEWS = { id: '2026-12-03', title: '✨ Novedades en Fueguitos', items: [
+  '🦉 <b>Duolingo se anota solo</b>: en tu hábito de Duolingo tocá "Conectar con Duolingo" y poné tu usuario. Cuando hacés la lección, se anota solo en Fueguitos.',
   '👥 <b>Duelos por equipos</b>: al armar un duelo elegí "Por equipos" y armá los equipos (ej: truco de a 4). Cada equipo suma como uno solo, con palitos y todo.',
   '⏱️ <b>Temporizador</b>: al crear o editar un hábito, en Más opciones elegí un tiempo (ej: respirar 1 min, plancha 1 min, meditar 10). En Hoy tocás ⏱️, cuenta para atrás y al terminar lo anota solo.',
   '🎵 <b>Respirar con música</b>: quien arma el hábito de respiración puede sumar una canción de Spotify o un video de YouTube. Suena en la pantalla de respirar, y cada uno elige si la escucha y qué técnica usa.',
@@ -2464,6 +2465,7 @@ function renderHoy(){
   document.querySelectorAll('[data-count]').forEach(b => b.onclick = () => countTap(byId(b.dataset.count), +b.dataset.d));
   document.querySelectorAll('[data-breath]').forEach(b => b.onclick = () => breathSheet(byId(b.dataset.breath)));
   document.querySelectorAll('[data-timer]').forEach(b => b.onclick = (e) => { e.stopPropagation(); timerSheet(byId(b.dataset.timer)); });
+  document.querySelectorAll('[data-duo]').forEach(b => b.onclick = (e) => { e.stopPropagation(); duoSheet(byId(b.dataset.duo)); });
   document.querySelectorAll('[data-hours]').forEach(b => b.onclick = () => hoursSheet(byId(b.dataset.hours)));
   document.querySelectorAll('[data-night-yes]').forEach(b => b.onclick = () => anotarDia(byId(b.dataset.nightYes), addDays(S.me.today, -1)));
   document.querySelectorAll('[data-night-go]').forEach(b => b.onclick = () => quickToggle(byId(b.dataset.nightGo)));
@@ -2959,7 +2961,7 @@ function habitCard(h){
     </div>
   </button>
   ${hcheck(h, h.done_today || sel, h.done_today ? 'undo' : 'do')}
-  ${hfoot(timerLink(h), photoLink(h), yesterdayLink(h), injuryLinks(h))}`;
+  ${hfoot(timerLink(h), duoLink(h), photoLink(h), yesterdayLink(h), injuryLinks(h))}`;
 }
 // Ya anotado hoy: botón a la vista para sumarle la foto (antes solo se podía tocando la tarjeta, y nadie lo sabía).
 const photoLink = (h) => h.done_today ? `<button type="button" class="undo" data-addphoto="${h.id}">📸 Sumar foto</button>` : '';
@@ -3023,6 +3025,45 @@ async function kineTap(h){
 }
 // Una sola línea de estado por hábito (en vez de varias etiquetas).
 const hstat = (cls, txt) => `<div class="hstat ${cls}">${txt}</div>`;
+// Duolingo: con el usuario conectado, se anota solo cuando hacés la lección.
+const isDuo = (h) => /duolingo/i.test(h.name || '');
+const duoLink = (h) => !isDuo(h) ? '' : h.duo ? `<button type="button" class="undo" data-duo="${h.id}">🦉 Se anota solo${h.duo.streak ? ` · Duolingo ${h.duo.streak}` : ''}</button>` : `<button type="button" class="undo" data-duo="${h.id}">🦉 Conectar con Duolingo</button>`;
+function duoSheet(h0){
+  const h = S.me.habits.find(x => x.id === h0.id) || h0, d = h.duo;
+  const ERR = { no_existe: 'No encontramos ese usuario en Duolingo. Revisá que esté bien escrito.', timeout: 'Duolingo no contestó. Probá de nuevo en un rato.' };
+  const el = openSheet(d ? `<h2>🦉 Duolingo conectado</h2>
+      <p class="muted">Cuenta <b>@${esc(d.user)}</b>. Cada 10 minutos miramos si hiciste la lección y, si la hiciste, anotamos ${esc(h.name)} solo.</p>
+      <div class="card section"><div class="row between"><span>Racha en Duolingo</span><b class="num" style="font-size:30px">${d.streak ?? '—'}</b></div>
+        <div class="row between"><span>Racha en Fueguitos</span><b class="num" style="font-size:30px">${h.streak}</b></div>
+        ${d.err ? `<p class="small" style="color:var(--danger-ink);margin:8px 0 0">${esc(ERR[d.err] || 'Hubo un problema leyendo Duolingo.')}</p>` : ''}</div>
+      <div class="stack section">
+        ${d.streak && d.streak !== h.streak ? `<button class="btn" id="du-match">Usar la racha de Duolingo (${d.streak})</button><p class="hint" style="margin:0">Si no coinciden, la de Duolingo es la que vale: ahí queda registrada cada lección.</p>` : ''}
+        <button class="link danger" id="du-off">Desconectar</button></div>`
+    : `<h2>🦉 Conectar con Duolingo</h2>
+      <p class="muted">Poné tu usuario de Duolingo. Cuando hagas la lección, ${esc(h.name)} se anota solo en Fueguitos.</p>
+      <div class="stack section"><input class="input" id="du-u" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu usuario de Duolingo">
+        <p class="hint" style="margin:0">Lo encontrás en Duolingo → Perfil, abajo de tu nombre. No hace falta contraseña.</p>
+        <button class="btn" id="du-go">Conectar</button><p class="small muted" id="du-st" style="margin:0" aria-live="polite"></p></div>`);
+  const go = $('#du-go', el); if (go) go.onclick = async () => {
+    const u = $('#du-u', el).value.trim(); if (!u){ toast('Poné tu usuario'); return; }
+    go.disabled = true; const st = $('#du-st', el); st.textContent = 'Buscando tu perfil en Duolingo…';
+    try {
+      await rpc('api_duo_connect', { ...P(), p_habit: h.id, p_user: u });
+      for (let i = 0; i < 8; i++){
+        await new Promise(r => setTimeout(r, 2000));
+        const r = await rpc('api_duo_check', P());
+        if (r.status === 'pending') continue;
+        S.me.habits = r.habits;
+        if (r.err){ st.textContent = ERR[r.err] || 'No pudimos leer Duolingo.'; go.disabled = false; await rpc('api_duo_disconnect', P()).then(x => S.me.habits = x).catch(() => {}); return; }
+        closeSheet(); renderMain(); toast(`🦉 ¡Conectado! Duolingo: ${r.streak} días`, 3500);
+        duoSheet(h); return;
+      }
+      st.textContent = 'Duolingo tarda en contestar. Quedó conectado: en unos minutos aparece tu racha.'; go.disabled = false;
+    } catch(e){ st.textContent = e.message; go.disabled = false; }
+  };
+  const m = $('#du-match', el); if (m) m.onclick = async () => { try { S.me.habits = await rpc('api_duo_match', P()); closeSheet(); renderMain(); toast(`Listo: ${h.name} quedó en ${d.streak} días 🔥`); } catch(e){ toast(e.message); } };
+  const off = $('#du-off', el); if (off) off.onclick = async () => { try { S.me.habits = await rpc('api_duo_disconnect', P()); closeSheet(); renderMain(); toast('Duolingo desconectado'); } catch(e){ toast(e.message); } };
+}
 const timerLink = (h) => h.timer && !h.done_today && !h.breath ? `<button type="button" class="undo tmr-l" data-timer="${h.id}">⏱️ ${fmtDur(myDur(h))}</button>` : '';
 const hfoot = (...links) => { const l = links.filter(Boolean); return l.length ? `<div class="hfoot">${l.join('')}</div>` : ''; };
 function habitStatus(h, lateNow){
