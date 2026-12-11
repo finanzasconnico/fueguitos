@@ -796,6 +796,43 @@ body.hoyglow .status{background:color-mix(in srgb,var(--bg) 55%,transparent);bor
 .card.focus{border-left:4px solid var(--hc);margin-bottom:22px}
 .card.focus .big{font-size:22px;font-weight:800;margin:2px 0}
 .card.focus .big .num{font-size:34px;color:var(--hcx,var(--hc))}
+/* Tu año en Fueguitos: historias a pantalla completa, siempre de noche (como el fogón) */
+.wr{position:fixed;inset:0;z-index:60;background:#15131B;color:#EDEAF3;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wr::before{content:"";position:absolute;inset:-20% -20% auto;height:70%;background:radial-gradient(closest-side,var(--wr-glow,rgba(255,90,31,.32)),transparent);pointer-events:none;transition:background .4s}
+.wr-bars{display:flex;gap:4px;padding:calc(var(--safe-t) + 10px) 12px 0;position:relative;z-index:2}
+.wr-bars i{flex:1;height:3px;border-radius:2px;background:rgba(237,234,243,.22);overflow:hidden}
+.wr-bars i b{display:block;height:100%;width:0;background:#EDEAF3}
+.wr-bars i.on b{width:100%}
+.wr-x{position:absolute;top:calc(var(--safe-t) + 20px);right:8px;z-index:3;background:none;border:0;color:#EDEAF3;font-size:22px;width:44px;height:44px;cursor:pointer}
+.wr-stage{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:24px 28px calc(28px + var(--safe-b));text-align:left}
+.wr-stage>*{animation:wrIn .38s cubic-bezier(.2,.8,.2,1) both}
+.wr-stage>*:nth-child(2){animation-delay:.06s}.wr-stage>*:nth-child(3){animation-delay:.12s}.wr-stage>*:nth-child(4){animation-delay:.18s}.wr-stage>*:nth-child(5){animation-delay:.24s}
+@keyframes wrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wr-stage>*{animation:none}}
+.wr-k{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFB547}
+.wr-num{font-size:128px;line-height:.9;font-weight:900;font-variation-settings:"wdth" 62;margin:10px 0 2px;color:#fff}
+.wr-big{font-size:64px;line-height:.95;font-weight:900;font-variation-settings:"wdth" 62;margin:8px 0;color:#fff}
+.wr-u{font-size:26px;font-weight:800}
+.wr p{font-size:18px;line-height:1.4;color:#C9C4D6;margin:14px 0 0;max-width:30ch}
+.wr p b{color:#fff}
+.wr-emo{font-size:84px;line-height:1;margin-bottom:6px}
+.wr-hint{position:absolute;left:0;right:0;bottom:calc(14px + var(--safe-b));text-align:center;font-size:13px;color:rgba(237,234,243,.55);z-index:1;pointer-events:none}
+.wr-bars2{display:flex;align-items:flex-end;gap:5px;height:170px;margin-top:22px}
+.wr-bars2 div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wr-bars2 span{display:block;width:100%;border-radius:4px 4px 2px 2px;background:rgba(255,90,31,.45);min-height:3px}
+.wr-bars2 div.wr-top span{background:#FF5A1F}
+.wr-bars2 small{font-size:11px;color:#A6A1B5;font-weight:700}
+.wr-bars2 div.wr-top small{color:#FFB547}
+.wr-heat{display:grid;grid-template-columns:14px repeat(31,1fr);gap:2px;margin-top:20px;max-width:420px}
+.wr-heat i{aspect-ratio:1;border-radius:2px;background:rgba(237,234,243,.09)}
+.wr-heat i.l{background:#FF5A1F}.wr-heat i.f{background:none}.wr-heat i.x{visibility:hidden}
+.wr-heat b{font-size:10px;color:#A6A1B5;font-weight:700;line-height:1;align-self:center}
+.wr-card{width:62%;max-width:260px;aspect-ratio:9/16;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:block;margin:0 auto 18px;background:#201D29}
+.wr-act{display:flex;flex-direction:column;gap:10px}
+.wr-act .btn{width:100%}
+.wr-ban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border:0;border-radius:16px;background:#15131B;color:#EDEAF3;cursor:pointer;font:inherit;background-image:radial-gradient(120% 140% at 0% 0%,rgba(255,90,31,.45),transparent 60%)}
+.wr-ban b{display:block;font-size:17px}.wr-ban small{color:#C9C4D6}
+.wr-ban .e{font-size:30px}
 </style>
 </head>
 <body>
@@ -2005,7 +2042,7 @@ function streaksSheet(){
 /* ============ Estructura principal ============ */
 const ICON_GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const ICON_INVITE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
-const APP_VERSION = 'v92'; // va junto con CACHE en sw.js: se suben juntos en cada versión
+const APP_VERSION = 'v93'; // va junto con CACHE en sw.js: se suben juntos en cada versión
 // Torneos ya no tiene pestaña propia: se entra desde el grupo, así que en la barra queda marcado Grupo.
 const navTab = () => S.tab === 'torneos' ? 'grupo' : S.tab;
 const TAB_NAMES = { hoy: 'Hoy', grupo: 'Amigos', torneos: 'Torneos', rutinas: 'Rutinas', perfil: 'Perfil' };
@@ -2443,6 +2480,7 @@ function renderHoy(){
     ${allDone ? `<div class="banner ok"><span>Día completo. Ya podés mandar tu mensaje al grupo.</span></div>` :
       (pendCut.length && corte.min <= 6*60) ? `<div class="banner fire urgent">⏳ <span>Quedan <b>${corte.txt}</b> para salvar ${esc(pendCut.map(h => h.name).join(' y '))}${pendCut.some(h => h.streak) ? ` (${pendCut.reduce((a,h) => a + h.streak, 0)} días en juego)` : ''}.${pendDl.length ? ` ${esc(pendDl.map(h => `${h.name}: hasta las ${h.deadline}`).join(' · '))}.` : ''}</span></div>` :
       (hs.every(h => !h.streak) && !(S.history || []).length ? `<p class="muted" style="margin:0 0 14px">Tocá un hábito y queda anotado. Si querés, después le sumás una foto. Hasta las 5 AM cuenta para hoy. Tocá un fueguito para ver tu mes 📅</p>` : '')}
+    ${yearBanner()}
     ${planTodayCard()}
     ${pendH.length ? `<h2 class="hsec">Te falta</h2><div class="habits">${pendH.map(hwrap).join('')}</div>` : ''}
     ${pauseH.length ? `<h2 class="hsec">En pausa</h2><div class="habits">${pauseH.map(hwrap).join('')}</div>` : ''}
@@ -2515,6 +2553,7 @@ function renderHoy(){
     if (!g.other){ shareInvite(g); return; }
     S.groupId = g.id; LS.set('racha_group', g.id); S.group = null; S.gopenNext = true; go('grupo');
   });
+  const wb = $('#wr-hoy'); if (wb) wb.onclick = yearSheet;
   const tj = $('#to-join'); if (tj) tj.onclick = () => joinGroupSheet();
   const ino = $('#inst-no'); if (ino) ino.onclick = () => { LS.set('fueguitos_no_install', '1'); renderHoy(); toast('Lo tenés en Perfil cuando quieras'); };
   const npin = $('#n-pin'); if (npin) npin.onclick = pinSheet;
@@ -6405,28 +6444,139 @@ function runMed(){
 }
 
 /* ============ PERFIL ============ */
+// ===== Tu año en Fueguitos: resumen del año en historias + imagen para compartir =====
+// Todo sale de api_year (los números del año) y de S.history (los últimos 366 días, para los meses y el mapa).
+function wrDias(year){
+  const kind = {}; (S.me.habits || []).forEach(h => kind[h.id] = h.kind);
+  const days = new Set();
+  (S.history || []).forEach(x => { if (x.kind === 'hecho' && String(x.day).startsWith(year + '-') && kind[x.habit_id] !== 'evitar') days.add(x.day); });
+  const m = Array(12).fill(0); days.forEach(d => m[+d.slice(5, 7) - 1]++);
+  return { days, m };
+}
+const wrDiasMes = (y, i) => new Date(y, i + 1, 0).getDate();
+const wrMes = (i) => MONTHS[i][0].toUpperCase() + MONTHS[i].slice(1);
+function wrHeatHtml(year, w, today){
+  let h = '';
+  for (let i = 0; i < 12; i++){
+    h += `<b>${MONTHS[i][0].toUpperCase()}</b>`;
+    const n = wrDiasMes(year, i);
+    for (let d = 1; d <= 31; d++){
+      const k = `${year}-${String(i + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      h += `<i class="${d > n ? 'x' : k > today ? 'f' : w.days.has(k) ? 'l' : ''}"></i>`;
+    }
+  }
+  return `<div class="wr-heat" aria-hidden="true">${h}</div>`;
+}
+function wrSlides(y, w){
+  const today = S.me.today, yr = y.year;
+  if (!+y.days) return [{ html: `<div class="wr-k">Tu ${yr} en Fueguitos</div><div class="wr-big">Todavía no hay fueguitos este año</div><p>El primero lo prendés hoy. Volvé en unos días y armamos tu resumen.</p>`, end: true }];
+  const desde = y.first && y.first > `${yr}-01-01` ? y.first : `${yr}-01-01`;
+  const posibles = Math.max(1, Math.round((parseDay(today) - parseDay(desde)) / 864e5) + 1);
+  const pct = Math.min(100, Math.round(+y.days * 100 / posibles));
+  const mi = y.month ? y.month.m - 1 : w.m.indexOf(Math.max(...w.m));
+  const maxM = Math.max(1, ...w.m);
+  const km = Math.round(+y.km * 10) / 10, horas = +y.minutes >= 90 ? `${Math.round(y.minutes / 60)} horas` : +y.minutes ? `${y.minutes} minutos` : '';
+  const nF = S.friends ? S.friends.friends.length : 0, nG = (S.me.groups || []).length;
+  const s = [];
+  s.push({ glow: 'rgba(255,90,31,.38)', html: `<div class="wr-emo">🔥</div><div class="wr-k">Tu ${yr} en</div><div class="wr-big">Fueguitos</div><p>Un año prendiendo el fueguito. Mirá cómo te fue.</p>` });
+  s.push({ html: `<div class="wr-k">Este año prendiste el fueguito</div><div class="wr-num">${y.days}</div><div class="wr-u">${+y.days === 1 ? 'día' : 'días'}</div><p>Fue el <b>${pct}%</b> de los días desde que arrancaste${y.first ? ` (el ${fmtDay(y.first).toLowerCase()})` : ''}. En total sumaste <b>${y.total} fueguitos</b>.</p>` });
+  if (+y.best) s.push({ glow: 'rgba(255,181,71,.34)', html: `<div class="wr-k">Tu mejor racha</div><div class="wr-num">${y.best}</div><div class="wr-u">días seguidos</div><p>${+y.ice ? `Y <b>${y.ice} ${+y.ice === 1 ? 'hielito' : 'hielitos'}</b> te la cuidaron cuando no llegaste. ` : ''}La constancia le gana a la intensidad.</p>` });
+  if (y.top) s.push({ html: `<div class="wr-k">Tu hábito estrella</div><div class="wr-emo" style="margin-top:12px">${esc(y.top.emoji)}</div><div class="wr-big">${esc(y.top.name)}</div><p><b>${y.top.n} veces</b> este año.${y.clean ? ` Y <b>${y.clean.n} días</b> de ${esc(y.clean.name.toLowerCase())} ${esc(y.clean.emoji)}.` : ''}</p>` });
+  if (w.days.size) s.push({ glow: 'rgba(26,114,166,.35)', html: `<div class="wr-k">Tu mejor mes</div><div class="wr-big">${wrMes(mi)}</div><p><b>${y.month ? y.month.n : w.m[mi]} días</b> con fueguito.</p>
+    <div class="wr-bars2" aria-hidden="true">${w.m.map((n, i) => `<div class="${i === mi ? 'wr-top' : ''}"><span style="height:${Math.max(3, Math.round(n * 140 / maxM))}px"></span><small>${MONTHS[i][0].toUpperCase()}</small></div>`).join('')}</div>` });
+  if (w.days.size) s.push({ html: `<div class="wr-k">Tu año, día por día</div><div class="wr-u" style="margin-top:8px">Cada cuadradito naranja es un día con fueguito</div>${wrHeatHtml(yr, w, today)}` });
+  const extra = [km ? `<b>${String(km).replace('.', ',')} km</b> recorridos` : '', horas ? `<b>${horas}</b> de actividad anotada` : '', nF ? `<b>${nF} ${nF === 1 ? 'amigo' : 'amigos'}</b> que te cuidan la racha` : '', nG ? `<b>${nG} ${nG === 1 ? 'grupo' : 'grupos'}</b> donde prendés el fueguito` : ''].filter(Boolean);
+  if (extra.length) s.push({ glow: 'rgba(30,138,85,.32)', html: `<div class="wr-k">Y además</div><div class="wr-big">Lo que sumaste</div><p>${extra.join('<br>')}</p>` });
+  s.push({ end: true, html: `<img class="wr-card" id="wr-img" alt="Tu resumen del año en una imagen">
+    <div class="wr-act"><button class="btn" id="wr-share">Compartir mi año</button><button class="btn ghost" id="wr-inv" style="color:#EDEAF3">Invitar a un amigo</button></div>` });
+  return s;
+}
+async function wrCanvas(y, w){
+  try { await Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.load('800 40px Archivo')]); } catch(e){}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d'), F = (wt, px) => `${wt} ${px}px Archivo, system-ui, sans-serif`;
+  x.fillStyle = '#15131B'; x.fillRect(0, 0, 1080, 1920);
+  const g = x.createRadialGradient(540, 260, 40, 540, 260, 900); g.addColorStop(0, 'rgba(255,90,31,.42)'); g.addColorStop(1, 'rgba(255,90,31,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = F(800, 44); x.fillStyle = '#FFB547'; x.fillText(`MI ${y.year} EN FUEGUITOS`, 540, 190);
+  x.font = '150px system-ui, sans-serif'; x.fillText('🔥', 540, 400);
+  x.font = F(900, 340); x.fillStyle = '#FFFFFF'; x.fillText(String(y.days), 540, 740);
+  x.font = F(800, 62); x.fillText('días con fueguito', 540, 830);
+  const mi = y.month ? y.month.m - 1 : w.m.indexOf(Math.max(...w.m));
+  const stats = [[y.total, 'fueguitos'], [y.best, 'mejor racha'], [w.days.size ? wrMes(mi).slice(0, 3) : y.ice, w.days.size ? 'mejor mes' : 'hielitos']];
+  stats.forEach(([n, l], i) => {
+    const cx = 200 + i * 340;
+    x.fillStyle = 'rgba(237,234,243,.07)'; x.beginPath(); x.roundRect ? x.roundRect(cx - 150, 900, 300, 210, 28) : x.rect(cx - 150, 900, 300, 210); x.fill();
+    x.fillStyle = '#FFFFFF'; x.font = F(900, 92); x.fillText(String(n), cx, 1025);
+    x.fillStyle = '#C9C4D6'; x.font = F(700, 34); x.fillText(l, cx, 1080);
+  });
+  if (y.top){ x.fillStyle = '#EDEAF3'; x.font = F(700, 44); x.fillText(`${y.top.emoji} ${y.top.name} · ${y.top.n} veces`.slice(0, 40), 540, 1205); }
+  // Mapa del año: 12 filas (meses) × 31 columnas (días)
+  const cell = 24, gap = 6, x0 = (1080 - 31 * (cell + gap) + gap) / 2, y0 = 1270;
+  for (let i = 0; i < 12; i++){
+    const n = wrDiasMes(y.year, i);
+    for (let d = 1; d <= n; d++){
+      const k = `${y.year}-${String(i + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      if (k > S.me.today) continue;
+      x.fillStyle = w.days.has(k) ? '#FF5A1F' : 'rgba(237,234,243,.10)';
+      x.fillRect(x0 + (d - 1) * (cell + gap), y0 + i * (cell + gap), cell, cell);
+    }
+  }
+  x.fillStyle = '#A6A1B5'; x.font = F(700, 38); x.fillText('¿Y tu año? Sumate en', 540, 1760);
+  x.fillStyle = '#FFFFFF'; x.font = F(800, 44); x.fillText(PUBLIC_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, 1820);
+  return c;
+}
+async function wrShare(c, y){
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  if (!blob){ toast('No pude armar la imagen'); return; }
+  const file = new File([blob], `mi-${y.year}-en-fueguitos.png`, { type: 'image/png' });
+  const text = `Mi ${y.year} en Fueguitos 🔥 ${y.days} días con fueguito. ¿Te sumás? ${PUBLIC_URL}?amigo=${S.me.user.id}`;
+  if (navigator.canShare && navigator.canShare({ files: [file] })){ try { await navigator.share({ files: [file], text }); } catch(e){} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Imagen guardada. Subila a tus historias 🔥', 3500);
+}
 async function yearSheet(){
-  let y; try { y = await rpc('api_year', P()); } catch(e){ toast(e.message); return; }
-  const km = Math.round(+y.km * 10) / 10, fmtKm = String(km).replace('.', ',');
-  const boxes = [[y.total, 'fueguitos'], [y.best, 'mejor racha'], km ? [fmtKm, 'km'] : [y.ice, 'hielitos usados']];
-  const lines = [
-    y.top ? `🥇 Tu hábito más constante: <b>${esc(y.top.emoji)} ${esc(y.top.name)}</b> (${y.top.n} veces)` : '',
-    y.month ? `📆 Tu mejor mes: <b>${MONTHS[y.month.m - 1]}</b> (${y.month.n} días)` : '',
-    y.clean ? `🚫 <b>${y.clean.n} días</b> de ${esc(y.clean.name.toLowerCase())}` : '',
-    +y.minutes ? `⏱️ <b>${y.minutes >= 90 ? `${Math.round(y.minutes / 60)} horas` : `${y.minutes} minutos`}</b> de actividad anotada` : '',
-    y.first ? `🌱 Arrancaste el ${fmtDay(y.first).toLowerCase()}` : ''].filter(Boolean);
-  const el = openSheet(!y.days ? `<h2>🎉 Tu ${y.year} en Fueguitos</h2><p class="muted">Todavía no hay fueguitos este año. El primero lo prendés hoy.</p><div class="section"><button class="btn" data-close-sheet>Dale</button></div>`
-    : `<div class="small muted" style="font-weight:800;letter-spacing:.06em">TU ${y.year} EN FUEGUITOS</div>
-    <h2 style="margin-top:4px">🔥 ${y.days} ${y.days === 1 ? 'día' : 'días'} prendiste el fueguito</h2>
-    <div class="calstats">${boxes.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-    <div class="stack section small" style="gap:8px">${lines.map(l => `<div>${l}</div>`).join('')}</div>
-    <div class="stack section"><button class="btn green" id="yr-wa">Compartir por WhatsApp</button><button class="btn ghost" data-close-sheet>Listo</button></div>`);
-  el.querySelector('[data-close-sheet]').onclick = closeSheet;
-  const wa = $('#yr-wa', el); if (wa) wa.onclick = () => {
-    const t = [`Mi ${y.year} en Fueguitos 🔥`, `${y.days} días con fueguito · ${y.total} en total`, `Mejor racha: ${y.best} días`,
-      y.top ? `Más constante: ${y.top.name} ${y.top.emoji} (${y.top.n})` : '', km ? `${fmtKm} km` : '', PUBLIC_URL].filter(Boolean).join('\n');
-    location.href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  let y;
+  try { [y] = await Promise.all([rpc('api_year', P()), S.history ? null : rpc('api_history', P()).then(h => { S.history = h || []; })]); }
+  catch(e){ toast(e.message); return; }
+  try { localStorage.setItem('fueguitos_wr_' + y.year, '1'); } catch(e){}
+  const w = wrDias(y.year), slides = wrSlides(y, w);
+  const layer = $('#layer');
+  layer.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="Tu ${y.year} en Fueguitos">
+    <div class="wr-bars">${slides.map(() => '<i><b></b></i>').join('')}</div>
+    <button class="wr-x" aria-label="Cerrar">✕</button><div class="wr-stage" aria-live="polite"></div><div class="wr-hint"></div></div>`;
+  pushLayer();
+  const root = $('.wr', layer), stage = $('.wr-stage', root), hint = $('.wr-hint', root), bars = root.querySelectorAll('.wr-bars i');
+  let i = 0, canvasP = null;
+  const getCanvas = () => canvasP || (canvasP = wrCanvas(y, w));
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    const sl = slides[i];
+    root.style.setProperty('--wr-glow', sl.glow || 'rgba(255,90,31,.30)');
+    bars.forEach((b, k) => b.classList.toggle('on', k <= i));
+    stage.innerHTML = sl.html;
+    hint.textContent = sl.end ? '' : i ? 'Tocá para seguir' : 'Tocá para empezar';
+    if (!+y.days){ stage.insertAdjacentHTML('beforeend', '<div class="wr-act" style="margin-top:24px"><button class="btn" id="wr-ok">Dale</button></div>'); $('#wr-ok', stage).onclick = closeSheet; }
+    const img = $('#wr-img', stage);
+    if (img) getCanvas().then(c => { img.src = c.toDataURL('image/png'); });
+    const sh = $('#wr-share', stage); if (sh) sh.onclick = async () => { sh.disabled = true; try { await wrShare(await getCanvas(), y); } finally { sh.disabled = false; } };
+    const inv = $('#wr-inv', stage); if (inv) inv.onclick = () => { location.href = 'https://wa.me/?text=' + encodeURIComponent(friendInviteText()); };
   };
+  $('.wr-x', root).onclick = closeSheet;
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, img')) return;
+    if (e.clientX < innerWidth * 0.3) show(i - 1); else if (!slides[i].end) show(i + 1);
+  });
+  root.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  root.tabIndex = -1; root.focus();
+  show(0);
+}
+function yearBanner(){
+  const t = S.me.today || ''; if (t.slice(5, 7) !== '12') return '';
+  try { if (localStorage.getItem('fueguitos_wr_' + t.slice(0, 4))) return ''; } catch(e){}
+  return `<button class="wr-ban" id="wr-hoy"><span class="e">🎁</span><span><b>Tu ${t.slice(0, 4)} en Fueguitos ya está listo</b><small>Tus números del año, para compartir</small></span></button>`;
 }
 
 function renderPerfil(){
