@@ -427,6 +427,11 @@ details.more[open] summary{margin-bottom:8px}
 .sp.lead b{color:var(--fire-ink)}
 .cur{background:var(--bg);border-radius:14px;padding:10px 12px}
 .cur .prow2{grid-template-columns:auto 1fr auto auto;padding:8px 0}
+.gbar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--accent,#ff7a00);border-radius:3px}
+.rtab{margin-top:10px;overflow-x:auto}.rtab table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.rtab th:first-child,.rtab td:first-child{text-align:left}
+.rtab th{font-weight:800;max-width:80px;overflow:hidden;text-overflow:ellipsis}.rtab .tot td{font-weight:800;border-bottom:0}.rtab .link{margin-top:6px}
+.chip.on.bustc{background:#e5484d;border-color:#e5484d;color:#fff}
 .rrow{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px}
 .rin{text-align:center;font-size:24px;font-weight:800;flex:1}
 .rsign{min-width:48px}
@@ -2068,7 +2073,7 @@ function streaksSheet(){
 /* ============ Estructura principal ============ */
 const ICON_GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const ICON_INVITE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
-const APP_VERSION = 'v98'; // va junto con CACHE en sw.js: se suben juntos en cada versión
+const APP_VERSION = 'v99'; // va junto con CACHE en sw.js: se suben juntos en cada versión
 // Torneos ya no tiene pestaña propia: se entra desde el grupo, así que en la barra queda marcado Grupo.
 const navTab = () => S.tab === 'torneos' ? 'grupo' : S.tab;
 const TAB_NAMES = { hoy: 'Hoy', grupo: 'Amigos', torneos: 'Torneos', rutinas: 'Rutinas', perfil: 'Perfil' };
@@ -2404,8 +2409,9 @@ async function nudgeMates(b){
 }
 
 // Novedades: se muestran una sola vez (cambiar NEWS.id para anunciar algo nuevo).
-const NEWS = { id: '2026-12-29', title: '✨ Novedades en Fueguitos', items: [
-  '🃏 <b>Anotador de Flip 7</b>: armá un partido nuevo, escribí "Flip 7" y queda listo a 200, con botones para 💥 se pasó, ×2 y +15.',
+const NEWS = { id: '2026-12-30', title: '✨ Novedades en Fueguitos', items: [
+  '🃏 <b>Anotador por rondas mejorado</b>: tabla con cada ronda, cuánto le falta a cada uno para la meta, "Deshacer última ronda" y desempate si llegan igualados. Ya viene armado para Burako (3000), Chinchón (100), Uno (500) y Carioca, y podés poner cualquier meta.',
+  '🃏 <b>Anotador de Flip 7</b>: armá un partido nuevo, escribí "Flip 7" y queda listo a 200. 💥 Se pasó y ⭐ Flip 7 ahora se prenden y apagan con un toque.',
   '💬 <b>Comentarios en las fotos</b>: abajo de cada foto podés escribirle algo. A quien la subió le llega el aviso.',
   '🃏 En el anotador, cada marcador muestra los <b>últimos partidos</b> a la vista.',
   '🃏 <b>Anotador de juegos más a mano</b>: en Amigos tocá "Anotar un partido" y llevás el marcador del truco, el ping pong o lo que juegues.',
@@ -4379,12 +4385,18 @@ function duelCard(d){
     const order = [...d.players].sort((x, y) => d.lowest_wins ? (x.points || 0) - (y.points || 0) : (y.points || 0) - (x.points || 0));
     const serie = `<div class="serie">${byWins.map(u => `<div class="sp ${lead && lead.id === u.id ? 'lead' : ''}">${av(u, 28)}<span class="dnick">${esc(u.nick)}</span><b>${u.wins}</b></div>`).join('')}</div>`;
     const rule = d.mode === 'rondas' ? `${d.lowest_wins ? 'Gana el que suma menos' : 'Gana el que suma más'}${d.target ? ` · se corta en ${d.target}` : ''}` : (d.target ? `Se juega a ${d.target}` : 'Sin meta');
+    const goal = d.target && !d.lowest_wins && !d.tally;
+    const rs = d.mode === 'rondas' ? (d.rounds || []) : [];
+    const rtable = rs.length ? `<div class="rtab"><table><thead><tr><th></th>${order.map(u => `<th>${esc(u.nick)}</th>`).join('')}</tr></thead><tbody>
+      ${rs.map((r, i) => `<tr><td class="muted">R${i + 1}</td>${order.map(u => { const v = (r.scores || {})[u.id] || 0; return `<td class="${v ? '' : 'muted'}">${v}</td>`; }).join('')}</tr>`).join('')}
+      <tr class="tot"><td>Total</td>${order.map(u => `<td>${u.points || 0}</td>`).join('')}</tr></tbody></table>
+      <button class="link small" data-rundo="${d.id}">↩ Deshacer última ronda</button></div>` : '';
     const cur = d.ended ? '' : `<div class="cur"><div class="row between"><span class="small" style="font-weight:800">Partida en curso</span><span class="small muted">${esc(rule)}</span></div>
       ${order.map(u => `<div class="prow2">
-        ${av(u, 26)}<div class="dnick" style="text-align:left">${esc(u.nick)}</div>
+        ${av(u, 26)}<div class="dnick" style="text-align:left">${esc(u.nick)}${goal ? `<div class="gbar"><i style="width:${Math.min(100, Math.max(0, (u.points || 0) / d.target * 100))}%"></i></div><div class="small muted">${(u.points || 0) >= d.target ? '¡llegó!' : `faltan ${d.target - (u.points || 0)}`}</div>` : ''}</div>
         <button class="pts" data-pset="${d.id}" data-u="${u.id}" aria-label="Puntos de ${esc(u.nick)}: ${u.points}. Tocá para corregir">${d.tally ? tallySVG(u.points || 0) : `<span class="dscore sm">${u.points || 0}</span>`}</button>
         ${d.mode === 'puntos' ? `<div class="pm"><button class="btn sm ghost" data-pd="${d.id}" data-u="${u.id}" data-delta="-1" aria-label="Restar 1 a ${esc(u.nick)}">−</button><button class="btn sm" data-pd="${d.id}" data-u="${u.id}" data-delta="1" aria-label="Sumar 1 a ${esc(u.nick)}">+1</button></div>` : '<span></span>'}
-      </div>`).join('')}
+      </div>`).join('')}${rtable}
       <div class="row" style="gap:10px;margin-top:10px">${d.mode === 'rondas' ? `<button class="btn sm" style="flex:1" data-round="${d.id}">✍️ Anotar ronda</button>` : ''}
         ${inPlay && (d.mode === 'rondas' || !d.target) ? `<button class="btn sm ghost" style="${d.mode === 'rondas' ? '' : 'flex:1'}" data-close-round="${d.id}">Terminar partida</button>` : ''}</div></div>`;
     return `<div class="card duel" role="button" tabindex="0" data-duel="${d.id}">${head}${teamsLine}${ended}
@@ -4459,26 +4471,30 @@ function roundSheet(G, id){
   // Flip 7: sumás tus cartas; si te pasás (número repetido) la ronda vale 0; 7 números distintos suman +15.
   const flip = /flip\s*(7|seven|siete)/i.test(d.activity);
   const el = openSheet(`<h2>✍️ Anotar ronda</h2>
-    <p class="muted">${esc(d.emoji)} ${esc(d.activity)} · ${flip ? 'Sumá tus cartas (las +2 a +10 también). Si se pasó, tocá 💥 y la ronda le queda en 0. El ×2 duplica los números antes de sumar los +.' : 'Escribí lo que sumó cada uno en esta ronda (vacío = 0).'}</p>
+    <p class="muted">${esc(d.emoji)} ${esc(d.activity)} · ${flip ? 'Sumá tus cartas (las +2 a +10 también). 💥 Se pasó deja la ronda en 0; ⭐ Flip 7 suma 15 más. El ×2 duplica los números antes de sumar los +.' : 'Escribí lo que sumó cada uno en esta ronda (vacío = 0).'}</p>
     <div class="stack section">${d.players.map(u => `<div class="rrow" data-ru="${u.id}">
       <div class="row between"><b>${esc(u.nick)}</b><span class="small muted">lleva <b>${u.points || 0}</b> → <b class="rnew">${u.points || 0}</b></span></div>
       <div class="row" style="gap:6px;margin-top:6px">
         <button type="button" class="btn sm ghost rsign" aria-label="Cambiar a negativo">±</button>
         <input class="input rin" type="text" inputmode="numeric" pattern="-?[0-9]*" placeholder="0" autocomplete="off">
       </div>
-      <div class="chips" style="margin:6px 0 0">${flip ? `<button type="button" class="chip" data-rbust>💥 Se pasó</button><button type="button" class="chip" data-rx2>×2</button><button type="button" class="chip" data-radd="15">+15 Flip 7</button>` : ''}${(flip ? [2, 4, 6, 8, 10] : [5, 10, 20, 50]).map(n => `<button type="button" class="chip" data-radd="${n}">+${n}</button>`).join('')}</div>
+      <div class="chips" style="margin:6px 0 0">${flip ? `<button type="button" class="chip bustc" data-rbust aria-pressed="false">💥 Se pasó</button><button type="button" class="chip" data-rf7 aria-pressed="false">⭐ Flip 7 (+15)</button><button type="button" class="chip" data-rx2>×2</button>` : ''}${(flip ? [2, 4, 6, 8, 10] : [5, 10, 20, 50]).map(n => `<button type="button" class="chip" data-radd="${n}">+${n}</button>`).join('')}</div>
     </div>`).join('')}
     <button class="btn" id="r-ok">Sumar ronda</button></div>`);
   const rows = [...el.querySelectorAll('[data-ru]')];
-  const val = (r) => parseInt(r.querySelector('.rin').value, 10) || 0;
+  const raw = (r) => parseInt(r.querySelector('.rin').value, 10) || 0;
+  const val = (r) => r.classList.contains('bust') ? 0 : raw(r) + (r.classList.contains('f7') ? 15 : 0);
   const upd = (r) => { const u = d.players.find(x => x.id === r.dataset.ru); r.querySelector('.rnew').textContent = (u.points || 0) + val(r); };
   rows.forEach(r => {
     const inp = r.querySelector('.rin');
     inp.oninput = () => { inp.value = inp.value.replace(/(?!^-)[^0-9]/g, ''); upd(r); };
-    r.querySelector('.rsign').onclick = () => { inp.value = String(-val(r) || (inp.value.startsWith('-') ? '' : '-')); upd(r); };
-    r.querySelectorAll('[data-radd]').forEach(c => c.onclick = () => { r.classList.remove('bust'); inp.value = String(val(r) + +c.dataset.radd); upd(r); });
-    const bu = r.querySelector('[data-rbust]'); if (bu) bu.onclick = () => { inp.value = ''; r.classList.add('bust'); upd(r); };
-    const x2 = r.querySelector('[data-rx2]'); if (x2) x2.onclick = () => { inp.value = String(val(r) * 2); upd(r); };
+    const bu = r.querySelector('[data-rbust]'), f7 = r.querySelector('[data-rf7]');
+    const setT = (cls, on) => { r.classList.toggle(cls, on); const b = cls === 'bust' ? bu : f7; if (b){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } inp.disabled = r.classList.contains('bust'); upd(r); };
+    r.querySelector('.rsign').onclick = () => { inp.value = String(-raw(r) || (inp.value.startsWith('-') ? '' : '-')); upd(r); };
+    r.querySelectorAll('[data-radd]').forEach(c => c.onclick = () => { if (r.classList.contains('bust')) setT('bust', false); inp.value = String(raw(r) + +c.dataset.radd); upd(r); });
+    if (bu) bu.onclick = () => { const on = !r.classList.contains('bust'); if (on) setT('f7', false); setT('bust', on); };
+    if (f7) f7.onclick = () => { const on = !r.classList.contains('f7'); if (on) setT('bust', false); setT('f7', on); };
+    const x2 = r.querySelector('[data-rx2]'); if (x2) x2.onclick = () => { inp.value = String(raw(r) * 2); upd(r); };
   });
   setTimeout(() => rows[0].querySelector('.rin').focus(), 250);
   $('#r-ok', el).onclick = async (e) => {
@@ -4490,14 +4506,16 @@ function roundSheet(G, id){
       closeSheet();
       if (r.queued){
         d.players.forEach(u => { if (scores[u.id]) u.points = (u.points || 0) + scores[u.id]; });
+        (d.rounds = d.rounds || []).push({ id: 'local' + Date.now(), scores });
         let w = null, closed = false;
-        if (d.target && d.players.some(u => u.points >= d.target)){ w = localCloseRound(d); closed = true; }
+        const top = [...d.players].map(u => u.points || 0).sort((a, b) => b - a), tieTop = !d.lowest_wins && top.length > 1 && top[0] === top[1];
+        if (d.target && d.players.some(u => u.points >= d.target) && !tieTop){ w = localCloseRound(d); d.rounds = []; closed = true; }
         saveDuelsCache(G.group.id); renderGrupo();
         if (closed) partidaTerminada(d, w); else { vibrate(20); toast('Ronda anotada ✍️ (se sube cuando haya señal)'); }
         return;
       }
       await loadDuels(G.group.id); renderGrupo();
-      if (r.closed) partidaTerminada(d, r.winner); else { vibrate(20); toast('Ronda anotada ✍️'); }
+      if (r.closed) partidaTerminada(d, r.winner); else if (r.tie){ vibrate([40, 40, 40]); toast('🤝 ¡Empate en la meta! Jueguen otra ronda para desempatar', 3800); } else { vibrate(20); toast('Ronda anotada ✍️'); }
     } catch(err){ toast(err.message); e.target.disabled = false; }
   };
 }
@@ -4510,7 +4528,7 @@ async function closeRound(G, id){
   const d = (S.duels[G.group.id] || []).find(x => x.id === id); if (!d) return;
   try {
     const r = await rpcQ('api_duel_close', { ...P(), p_duel: id }, `fin de partida de ${d.activity}`);
-    if (r.queued){ const w = localCloseRound(d); saveDuelsCache(G.group.id); renderGrupo(); partidaTerminada(d, w); return; }
+    if (r.queued){ const w = localCloseRound(d); d.rounds = []; saveDuelsCache(G.group.id); renderGrupo(); partidaTerminada(d, w); return; }
     await loadDuels(G.group.id); renderGrupo(); partidaTerminada(d, r.winner);
   } catch(e){ toast(e.message); }
 }
@@ -4518,6 +4536,11 @@ async function closeRound(G, id){
 function bindDuelCards(G){
   const box = $('#gsub'); if (!box) return;
   box.querySelectorAll('[data-round]').forEach(b => b.onclick = (e) => { e.stopPropagation(); roundSheet(G, b.dataset.round); });
+  box.querySelectorAll('[data-rundo]').forEach(b => b.onclick = (e) => { e.stopPropagation();
+    confirmSheet('¿Deshacer la última ronda?', 'Se restan los puntos de la última ronda anotada.', 'Deshacer', async () => {
+      try { await rpc('api_duel_round_undo', { ...P(), p_duel: b.dataset.rundo }); await loadDuels(G.group.id); renderGrupo(); toast('↩ Ronda deshecha'); }
+      catch(err){ toast(/SIN_RONDAS/.test(err.message) ? 'No hay rondas para deshacer' : err.message); }
+    }); });
   box.querySelectorAll('[data-close-round]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const d = S.duels[G.group.id].find(x => x.id === b.dataset.closeRound);
     const ps = [...d.players].sort((x, y) => d.lowest_wins ? (x.points || 0) - (y.points || 0) : (y.points || 0) - (x.points || 0));
     confirmSheet('¿Terminar la partida?', `Queda registrada: ${ps.map(u => `${u.nick} ${u.points || 0}`).join(' · ')}. ${ps[0].points === (ps[1] || {}).points ? 'Hay empate.' : `Gana ${ps[0].nick}.`} Después arranca otra.`, 'Terminar partida', async () => { await closeRound(G, d.id); }); });
@@ -4586,7 +4609,8 @@ function duelCreator(G){
     $('#dv-pts', el).innerHTML = mode === 'rondas' ? `<div class="stack" style="margin-top:0">
       <div class="field"><span>¿Quién gana la partida?</span><div class="chips" style="margin:0"><button type="button" class="chip ${!lowest ? 'on' : ''}" data-lw="0">El que suma más</button><button type="button" class="chip ${lowest ? 'on' : ''}" data-lw="1">El que suma menos</button></div>
         <div class="hint">En la Carioca, por ejemplo, gana el que suma menos.</div></div>
-      <div class="field"><span>¿Hasta cuánto se juega?</span><div class="chips" style="flex-wrap:wrap;margin:0">${[[null, 'Sin meta'], [100, '100'], [200, '200'], [300, '300'], [500, '500'], [1000, '1000']].map(([v, l]) => `<button type="button" class="chip ${target === v ? 'on' : ''}" data-dt="${v === null ? '' : v}">${l}</button>`).join('')}</div>
+      <div class="field"><span>¿Hasta cuánto se juega?</span><div class="chips" style="flex-wrap:wrap;margin:0">${[[null, 'Sin meta'], [100, '100'], [200, '200'], [300, '300'], [500, '500'], [1000, '1000'], [3000, '3000']].map(([v, l]) => `<button type="button" class="chip ${target === v ? 'on' : ''}" data-dt="${v === null ? '' : v}">${l}</button>`).join('')}
+        <input class="input" id="dv-tc" type="text" inputmode="numeric" placeholder="Otra" style="width:84px;padding:6px 10px" value="${target && ![100, 200, 300, 500, 1000, 3000].includes(target) ? target : ''}"></div>
         <div class="hint">${target ? `Cuando alguien llega a ${target}, se termina la partida y gana ${lowest ? 'el que menos tiene' : 'el que más tiene'}.` : 'Sin meta, tocás "Terminar partida" cuando terminen.'}</div></div></div>`
       : mode === 'puntos' ? `<div class="stack" style="margin-top:0">
       <div class="field"><span>Se juega a</span><div class="chips" style="flex-wrap:wrap;margin:0">${[[null, 'Sin meta'], [11, '11'], [15, '15'], [21, '21'], [30, '30']].map(([v, l]) => `<button type="button" class="chip ${target === v ? 'on' : ''}" data-dt="${v === null ? '' : v}">${l}</button>`).join('')}</div>
@@ -4594,6 +4618,7 @@ function duelCreator(G){
       <label class="row small" style="gap:8px"><input type="checkbox" id="dv-tally" ${tally ? 'checked' : ''}> Mostrar con palitos (como en el truco)</label></div>` : '';
     el.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { target = b.dataset.dt ? +b.dataset.dt : null; if (target && target <= 30 && /truco/i.test($('#dv-a', el).value)) tally = true; paint(); });
     const t = $('#dv-tally', el); if (t) t.onchange = () => { tally = t.checked; };
+    const tc = $('#dv-tc', el); if (tc) tc.onchange = () => { const n = parseInt(tc.value.replace(/\D/g, ''), 10); target = n > 0 ? n : null; paint(); };
     el.querySelectorAll('[data-lw]').forEach(b => b.onclick = () => { lowest = b.dataset.lw === '1'; paint(); });
   };
   el.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { picked.has(b.dataset.rv) ? picked.delete(b.dataset.rv) : picked.add(b.dataset.rv); paint(); });
@@ -4612,7 +4637,10 @@ function duelCreator(G){
     if (/truco/i.test(v)){ el.dataset.sugerido = '1'; mode = 'puntos'; target = 30; tally = true; emoji = '🃏'; paint(); }
     else if (/flip\s*(7|seven|siete)/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = 200; emoji = '🃏'; paint(); }
     else if (/carioca/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = true; target = null; emoji = '🃏'; paint(); }
-    else if (/pedro|chinch|escoba|generala|cartas/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = null; emoji = '🃏'; paint(); }
+    else if (/burako|burraco/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = 3000; emoji = '🃏'; paint(); }
+    else if (/chinch/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = true; target = 100; emoji = '🃏'; paint(); }
+    else if (/^\s*uno\b/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = 500; emoji = '🃏'; paint(); }
+    else if (/pedro|escoba|generala|cartas/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = null; emoji = '🃏'; paint(); }
   };
   paint();
   $('#dv-go', el).onclick = async (e) => {
