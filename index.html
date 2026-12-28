@@ -754,6 +754,16 @@ body.hoyglow .status{background:color-mix(in srgb,var(--bg) 55%,transparent);bor
 .post img[data-pid]:not([src]){display:block;width:100%;aspect-ratio:4/5;background:var(--line)}
 .post img[data-pid].in{animation:phin .25s ease-out}
 @keyframes phin{from{opacity:0}to{opacity:1}}
+/* Comentarios en las fotos */
+.cmts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.cmt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px;line-height:1.35}
+.cmt span{min-width:0;overflow-wrap:anywhere}
+.cdel{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer}
+.cform{display:flex;gap:8px;margin-top:4px}
+.cform .input{flex:1;min-width:0;padding:8px 12px;font-size:15px}
+/* Historial rápido en el anotador */
+.dlast{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.dlast .dl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 /* Anotador de juegos en Amigos */
 .games{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card)}
 .games .grid2 .btn{width:100%}
@@ -997,6 +1007,7 @@ const ERRORS = {
   YA_EMPUJASTE: 'Ya le mandaste un empujón hoy. Mañana podés de nuevo.',
   LINK_INVALIDO: 'Ese link no anda. Pegá el link completo de Spotify o YouTube (empieza con https://).',
   FOTO_MUY_GRANDE: 'La foto es muy pesada. Probá con otra.',
+  FOTO_VENCIDA: 'Esa foto ya venció (duran 24 h).',
   SOLO_ADMIN: 'Solo quien administra el grupo puede hacer esto.',
   NO_PERMITIDO: 'No tenés acceso a eso.',
   HABITO_NO_EXISTE: 'Ese hábito ya no existe.',
@@ -2055,7 +2066,7 @@ function streaksSheet(){
 /* ============ Estructura principal ============ */
 const ICON_GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const ICON_INVITE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
-const APP_VERSION = 'v95'; // va junto con CACHE en sw.js: se suben juntos en cada versión
+const APP_VERSION = 'v96'; // va junto con CACHE en sw.js: se suben juntos en cada versión
 // Torneos ya no tiene pestaña propia: se entra desde el grupo, así que en la barra queda marcado Grupo.
 const navTab = () => S.tab === 'torneos' ? 'grupo' : S.tab;
 const TAB_NAMES = { hoy: 'Hoy', grupo: 'Amigos', torneos: 'Torneos', rutinas: 'Rutinas', perfil: 'Perfil' };
@@ -2391,7 +2402,9 @@ async function nudgeMates(b){
 }
 
 // Novedades: se muestran una sola vez (cambiar NEWS.id para anunciar algo nuevo).
-const NEWS = { id: '2026-12-27', title: '✨ Novedades en Fueguitos', items: [
+const NEWS = { id: '2026-12-28', title: '✨ Novedades en Fueguitos', items: [
+  '💬 <b>Comentarios en las fotos</b>: abajo de cada foto podés escribirle algo. A quien la subió le llega el aviso.',
+  '🃏 En el anotador, cada marcador muestra los <b>últimos partidos</b> a la vista.',
   '🃏 <b>Anotador de juegos más a mano</b>: en Amigos tocá "Anotar un partido" y llevás el marcador del truco, el ping pong o lo que juegues.',
   '🏊 <b>Natación</b>: ahora podés poner 1,5 km o contar largos (de 25 o 50 m) y la app calcula los km.',
   '📲 <b>Metricool</b>: si programás tus posteos con Metricool, tocá "Conectar con Metricool" en tu hábito de redes y se anota solo cuando se publican.',
@@ -4341,6 +4354,13 @@ function tallySVG(n){
 const duelLeader = (d) => { const ps = [...d.players].sort((x, y) => y.wins - x.wins || (y.points || 0) - (x.points || 0)); const top = ps[0];
   return (ps.length < 2 || top.wins > ps[1].wins || (top.points || 0) > (ps[1].points || 0)) && (top.wins || top.points) ? top : null; };
 const shortD = (iso) => { const x = parseDay(String(iso).slice(0, 10)); return `${x.getDate()}/${x.getMonth() + 1}`; };
+// Los últimos partidos, a la vista en la tarjeta (el historial completo, al tocarla).
+function duelLast(d){
+  const l = (d.last || []).slice(0, 4); if (!l.length) return '';
+  const nick = (uid) => (d.players.find(u => u.id === uid) || {}).nick || '—';
+  return `<div class="dlast"><div class="row between"><span class="small" style="font-weight:800">Últimos partidos</span><button class="link small" data-dhist="${d.id}">Ver historial ›</button></div>
+    ${l.map(g => `<div class="dl"><span>${g.winner ? `🏆 ${esc(nick(g.winner))}` : '🤝 Empate'}${g.note ? ` <span class="muted">· ${esc(g.note)}</span>` : ''}</span><span class="small muted">${shortDate(g.at)}</span></div>`).join('')}</div>`;
+}
 function duelCard(d){
   const av = (u, size) => `<span class="avatar" style="background:${avColor(u.nick)};width:${size}px;height:${size}px">${esc(u.nick.slice(0,1).toUpperCase())}</span>`;
   const lead = duelLeader(d);
@@ -4365,18 +4385,18 @@ function duelCard(d){
       <div class="row" style="gap:10px;margin-top:10px">${d.mode === 'rondas' ? `<button class="btn sm" style="flex:1" data-round="${d.id}">✍️ Anotar ronda</button>` : ''}
         ${inPlay && (d.mode === 'rondas' || !d.target) ? `<button class="btn sm ghost" style="${d.mode === 'rondas' ? '' : 'flex:1'}" data-close-round="${d.id}">Terminar partida</button>` : ''}</div></div>`;
     return `<div class="card duel" role="button" tabindex="0" data-duel="${d.id}">${head}${teamsLine}${ended}
-      <div class="small muted" style="font-weight:700;margin-bottom:4px">Partidas ganadas</div>${serie}${cur}</div>`;
+      <div class="small muted" style="font-weight:700;margin-bottom:4px">Partidas ganadas</div>${serie}${cur}${duelLast(d)}</div>`;
   }
   if (d.players.length === 2){
     const [x, y] = d.players;
     const side = (u) => `<div class="dside ${lead && lead.id === u.id ? 'lead' : ''}">${av(u, 40)}<span class="dnick">${esc(u.nick)}</span><span class="dscore">${u.wins}</span>
       ${d.ended ? '' : `<button class="btn sm ghost dplus" data-dw="${d.id}" data-u="${u.id}" aria-label="Ganó ${esc(u.nick)}">+1</button>`}</div>`;
-    return `<div class="card duel" role="button" tabindex="0" data-duel="${d.id}">${head}${teamsLine}${ended}<div class="dgrid">${side(x)}<span class="dvs">–</span>${side(y)}</div></div>`;
+    return `<div class="card duel" role="button" tabindex="0" data-duel="${d.id}">${head}${teamsLine}${ended}<div class="dgrid">${side(x)}<span class="dvs">–</span>${side(y)}</div>${duelLast(d)}</div>`;
   }
   const ps = [...d.players].sort((x, y) => y.wins - x.wins);
   return `<div class="card duel" role="button" tabindex="0" data-duel="${d.id}">${head}${teamsLine}${ended}
     ${ps.map((u, i) => `<div class="drow ${lead && lead.id === u.id ? 'lead' : ''}"><span class="dpos">${i + 1}</span>${av(u, 30)}<span class="dnick">${esc(u.nick)}</span><span class="dscore sm">${u.wins}</span>
-      ${d.ended ? '<span></span>' : `<button class="btn sm ghost dplus" data-dw="${d.id}" data-u="${u.id}" aria-label="Ganó ${esc(u.nick)}">+1</button>`}</div>`).join('')}</div>`;
+      ${d.ended ? '<span></span>' : `<button class="btn sm ghost dplus" data-dw="${d.id}" data-u="${u.id}" aria-label="Ganó ${esc(u.nick)}">+1</button>`}</div>`).join('')}${duelLast(d)}</div>`;
 }
 let duelQueue = Promise.resolve(); // los toques se mandan en orden
 // Repinta solo la tarjeta del duelo (sin recargar toda la pestaña, así el marcador no parpadea).
@@ -4507,6 +4527,7 @@ function bindDuelCards(G){
     el.querySelectorAll('[data-add]').forEach(x => x.onclick = () => { const i = $('#ps-v', el); i.value = (+i.value || 0) + +x.dataset.add; });
     $('#ps-ok', el).onclick = () => { let v = parseInt($('#ps-v', el).value, 10) || 0; if (d.mode !== 'rondas') v = Math.max(0, v); closeSheet(); duelScore(G, d.id, u.id, 0, v); };
   });
+  box.querySelectorAll('[data-dhist]').forEach(b => b.onclick = (e) => { e.stopPropagation(); duelDetail(G, b.dataset.dhist); });
   box.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => duelDetail(G, b.dataset.duel));
 }
 function duelCreator(G){
@@ -5049,14 +5070,45 @@ function postCard(p){
   const R = [...REACT_FREE, ...p.reactions.map(x => x.emoji).filter(e => !REACT_FREE.includes(e))];
   // Solo imágenes base64 limpias: la foto la sube otro miembro, no se confía en su contenido.
   const img = `<img data-pid="${p.id}" alt="Foto de ${esc(p.user.nick)}">`; photoHydrateSoon();
-  return `<article class="post">${img}<div class="pbody">
+  return `<article class="post" data-post="${p.id}">${img}<div class="pbody">
     <div class="row between"><div class="who row" style="font-weight:800">${userAv(p.user.nick, mine ? S.me.user.avatar : (((S.gopen ? S.group : S.home) || { members: [] }).members.find(m => m.id === p.user.id) || {}).avatar, 30)}${esc(p.user.nick)}</div><span class="small muted">${ago(p.created_at)}</span></div>
     <div class="meta">${p.habits.map(h => `<span class="pill fire">${esc(h.emoji)} ${esc(h.name)} · día ${h.streak ?? ''}</span>`).join('')}</div>
     ${p.note ? `<p style="margin:8px 0 0">${esc(p.note)}</p>` : ''}
     <div class="reacts">${R.map(e => { const r = p.reactions.find(x => x.emoji === e); return `<button class="react ${r && r.mine ? 'mine' : ''}" data-react="${p.id}" data-e="${e}" aria-label="Reaccionar ${e}">${e}${r ? ' ' + r.count : ''}</button>`; }).join('')}<button class="react more" data-reactmore="${p.id}" aria-label="Más emojis">＋</button></div>
+    ${commentsHTML(p, mine)}
     <div class="row between" style="margin-top:8px"><span class="small muted">${expiresIn(p.created_at)}</span>${mine ? `<button class="link small danger" data-delphoto="${p.id}">Borrar</button>` : ''}</div>
   </div></article>`;
 }
+// Comentarios: los ven los mismos que ven la foto y se van con ella a las 24 h.
+function commentsHTML(p, mine){
+  const cs = p.comments || [], open = S.cmtOpen && S.cmtOpen.has(p.id), shown = open || cs.length <= 3 ? cs : cs.slice(-2);
+  return `<div class="cmts">
+    ${cs.length > shown.length ? `<button class="link small" data-cmore="${p.id}">Ver los ${cs.length} comentarios</button>` : ''}
+    ${shown.map(c => `<div class="cmt"><span><b>${esc(c.user.nick)}</b> ${esc(c.text)}</span>${c.mine || mine ? `<button class="cdel" data-cdel="${c.id}" data-cp="${p.id}" aria-label="Borrar comentario">×</button>` : ''}</div>`).join('')}
+    <form class="cform" data-cform="${p.id}"><input class="input" name="t" maxlength="300" autocomplete="off" placeholder="${cs.length ? 'Comentá…' : 'Sé el primero en comentar…'}" aria-label="Comentar la foto de ${esc(p.user.nick)}"><button class="btn sm" type="submit">Enviar</button></form>
+  </div>`;
+}
+const feedPost = (id) => [...((S.home && S.home.feed) || []), ...((S.group && S.group.feed) || [])].filter(x => x.id === id);
+function repaintPost(id){
+  const ps = feedPost(id); if (!ps.length) return;
+  document.querySelectorAll(`article[data-post="${id}"]`).forEach(a => { a.outerHTML = postCard(ps[0]); });
+}
+// Un solo manejador para todas las fotos (Amigos y grupos), así sirve aunque la lista se redibuje.
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-cform]'); if (!f) return;
+  e.preventDefault();
+  const id = f.dataset.cform, inp = f.querySelector('input'), t = inp.value.trim(); if (!t) return;
+  const btn = f.querySelector('button'); btn.disabled = true;
+  try { const cs = await rpc('api_photo_comment', { ...P(), p_photo: id, p_text: t }); feedPost(id).forEach(x => x.comments = cs); repaintPost(id); vibrate(15); }
+  catch(err){ toast(err.message); btn.disabled = false; }
+});
+document.addEventListener('click', async (e) => {
+  const m = e.target.closest('[data-cmore]');
+  if (m){ (S.cmtOpen = S.cmtOpen || new Set()).add(m.dataset.cmore); repaintPost(m.dataset.cmore); return; }
+  const d = e.target.closest('[data-cdel]'); if (!d) return;
+  try { const cs = await rpc('api_photo_comment_hide', { ...P(), p_comment: d.dataset.cdel }); feedPost(d.dataset.cp).forEach(x => x.comments = cs); repaintPost(d.dataset.cp); toast('Comentario borrado'); }
+  catch(err){ toast(err.message); }
+});
 // Más emojis: los tuyos se usan con un toque; los otros se compran con diamantes (quedan para siempre).
 async function reactSheet(photoId){
   if (!S.av) await loadAvatar();
