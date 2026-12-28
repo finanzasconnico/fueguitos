@@ -754,6 +754,8 @@ body.hoyglow .status{background:color-mix(in srgb,var(--bg) 55%,transparent);bor
 .post img[data-pid]:not([src]){display:block;width:100%;aspect-ratio:4/5;background:var(--line)}
 .post img[data-pid].in{animation:phin .25s ease-out}
 @keyframes phin{from{opacity:0}to{opacity:1}}
+/* Flip 7: el que se pasó queda tachado en la ronda */
+.rrow.bust b:first-child{text-decoration:line-through;opacity:.6}
 /* Comentarios en las fotos */
 .cmts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .cmt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px;line-height:1.35}
@@ -2066,7 +2068,7 @@ function streaksSheet(){
 /* ============ Estructura principal ============ */
 const ICON_GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const ICON_INVITE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
-const APP_VERSION = 'v96'; // va junto con CACHE en sw.js: se suben juntos en cada versión
+const APP_VERSION = 'v97'; // va junto con CACHE en sw.js: se suben juntos en cada versión
 // Torneos ya no tiene pestaña propia: se entra desde el grupo, así que en la barra queda marcado Grupo.
 const navTab = () => S.tab === 'torneos' ? 'grupo' : S.tab;
 const TAB_NAMES = { hoy: 'Hoy', grupo: 'Amigos', torneos: 'Torneos', rutinas: 'Rutinas', perfil: 'Perfil' };
@@ -2402,7 +2404,8 @@ async function nudgeMates(b){
 }
 
 // Novedades: se muestran una sola vez (cambiar NEWS.id para anunciar algo nuevo).
-const NEWS = { id: '2026-12-28', title: '✨ Novedades en Fueguitos', items: [
+const NEWS = { id: '2026-12-29', title: '✨ Novedades en Fueguitos', items: [
+  '🃏 <b>Anotador de Flip 7</b>: armá un partido nuevo, escribí "Flip 7" y queda listo a 200, con botones para 💥 se pasó, ×2 y +15.',
   '💬 <b>Comentarios en las fotos</b>: abajo de cada foto podés escribirle algo. A quien la subió le llega el aviso.',
   '🃏 En el anotador, cada marcador muestra los <b>últimos partidos</b> a la vista.',
   '🃏 <b>Anotador de juegos más a mano</b>: en Amigos tocá "Anotar un partido" y llevás el marcador del truco, el ping pong o lo que juegues.',
@@ -4453,15 +4456,17 @@ function localCloseRound(d){
 
 function roundSheet(G, id){
   const d = (S.duels[G.group.id] || []).find(x => x.id === id); if (!d) return;
+  // Flip 7: sumás tus cartas; si te pasás (número repetido) la ronda vale 0; 7 números distintos suman +15.
+  const flip = /flip\s*(7|seven|siete)/i.test(d.activity);
   const el = openSheet(`<h2>✍️ Anotar ronda</h2>
-    <p class="muted">${esc(d.emoji)} ${esc(d.activity)} · Escribí lo que sumó cada uno en esta ronda (vacío = 0).</p>
+    <p class="muted">${esc(d.emoji)} ${esc(d.activity)} · ${flip ? 'Sumá tus cartas (las +2 a +10 también). Si se pasó, tocá 💥 y la ronda le queda en 0. El ×2 duplica los números antes de sumar los +.' : 'Escribí lo que sumó cada uno en esta ronda (vacío = 0).'}</p>
     <div class="stack section">${d.players.map(u => `<div class="rrow" data-ru="${u.id}">
       <div class="row between"><b>${esc(u.nick)}</b><span class="small muted">lleva <b>${u.points || 0}</b> → <b class="rnew">${u.points || 0}</b></span></div>
       <div class="row" style="gap:6px;margin-top:6px">
         <button type="button" class="btn sm ghost rsign" aria-label="Cambiar a negativo">±</button>
         <input class="input rin" type="text" inputmode="numeric" pattern="-?[0-9]*" placeholder="0" autocomplete="off">
       </div>
-      <div class="chips" style="margin:6px 0 0">${[5, 10, 20, 50].map(n => `<button type="button" class="chip" data-radd="${n}">+${n}</button>`).join('')}</div>
+      <div class="chips" style="margin:6px 0 0">${flip ? `<button type="button" class="chip" data-rbust>💥 Se pasó</button><button type="button" class="chip" data-rx2>×2</button><button type="button" class="chip" data-radd="15">+15 Flip 7</button>` : ''}${(flip ? [2, 4, 6, 8, 10] : [5, 10, 20, 50]).map(n => `<button type="button" class="chip" data-radd="${n}">+${n}</button>`).join('')}</div>
     </div>`).join('')}
     <button class="btn" id="r-ok">Sumar ronda</button></div>`);
   const rows = [...el.querySelectorAll('[data-ru]')];
@@ -4471,12 +4476,14 @@ function roundSheet(G, id){
     const inp = r.querySelector('.rin');
     inp.oninput = () => { inp.value = inp.value.replace(/(?!^-)[^0-9]/g, ''); upd(r); };
     r.querySelector('.rsign').onclick = () => { inp.value = String(-val(r) || (inp.value.startsWith('-') ? '' : '-')); upd(r); };
-    r.querySelectorAll('[data-radd]').forEach(c => c.onclick = () => { inp.value = String(val(r) + +c.dataset.radd); upd(r); });
+    r.querySelectorAll('[data-radd]').forEach(c => c.onclick = () => { r.classList.remove('bust'); inp.value = String(val(r) + +c.dataset.radd); upd(r); });
+    const bu = r.querySelector('[data-rbust]'); if (bu) bu.onclick = () => { inp.value = ''; r.classList.add('bust'); upd(r); };
+    const x2 = r.querySelector('[data-rx2]'); if (x2) x2.onclick = () => { inp.value = String(val(r) * 2); upd(r); };
   });
   setTimeout(() => rows[0].querySelector('.rin').focus(), 250);
   $('#r-ok', el).onclick = async (e) => {
     const scores = {}; rows.forEach(r => { const v = val(r); if (v) scores[r.dataset.ru] = v; });
-    if (!Object.keys(scores).length){ toast('Anotá los puntos de al menos uno'); return; }
+    if (!Object.keys(scores).length){ if (flip && rows.every(r => r.classList.contains('bust'))){ closeSheet(); toast('💥 Se pasaron todos: la ronda queda en 0'); return; } toast('Anotá los puntos de al menos uno'); return; }
     e.target.disabled = true;
     try {
       const r = await rpcQ('api_duel_round', { ...P(), p_duel: id, p_scores: scores }, `ronda de ${d.activity}`);
@@ -4579,7 +4586,7 @@ function duelCreator(G){
     $('#dv-pts', el).innerHTML = mode === 'rondas' ? `<div class="stack" style="margin-top:0">
       <div class="field"><span>¿Quién gana la partida?</span><div class="chips" style="margin:0"><button type="button" class="chip ${!lowest ? 'on' : ''}" data-lw="0">El que suma más</button><button type="button" class="chip ${lowest ? 'on' : ''}" data-lw="1">El que suma menos</button></div>
         <div class="hint">En la Carioca, por ejemplo, gana el que suma menos.</div></div>
-      <div class="field"><span>¿Hasta cuánto se juega?</span><div class="chips" style="flex-wrap:wrap;margin:0">${[[null, 'Sin meta'], [100, '100'], [300, '300'], [500, '500'], [1000, '1000']].map(([v, l]) => `<button type="button" class="chip ${target === v ? 'on' : ''}" data-dt="${v === null ? '' : v}">${l}</button>`).join('')}</div>
+      <div class="field"><span>¿Hasta cuánto se juega?</span><div class="chips" style="flex-wrap:wrap;margin:0">${[[null, 'Sin meta'], [100, '100'], [200, '200'], [300, '300'], [500, '500'], [1000, '1000']].map(([v, l]) => `<button type="button" class="chip ${target === v ? 'on' : ''}" data-dt="${v === null ? '' : v}">${l}</button>`).join('')}</div>
         <div class="hint">${target ? `Cuando alguien llega a ${target}, se termina la partida y gana ${lowest ? 'el que menos tiene' : 'el que más tiene'}.` : 'Sin meta, tocás "Terminar partida" cuando terminen.'}</div></div></div>`
       : mode === 'puntos' ? `<div class="stack" style="margin-top:0">
       <div class="field"><span>Se juega a</span><div class="chips" style="flex-wrap:wrap;margin:0">${[[null, 'Sin meta'], [11, '11'], [15, '15'], [21, '21'], [30, '30']].map(([v, l]) => `<button type="button" class="chip ${target === v ? 'on' : ''}" data-dt="${v === null ? '' : v}">${l}</button>`).join('')}</div>
@@ -4603,6 +4610,7 @@ function duelCreator(G){
     const v = e.target.value;
     if (el.dataset.sugerido || mode !== 'partidos') return;
     if (/truco/i.test(v)){ el.dataset.sugerido = '1'; mode = 'puntos'; target = 30; tally = true; emoji = '🃏'; paint(); }
+    else if (/flip\s*(7|seven|siete)/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = 200; emoji = '🃏'; paint(); }
     else if (/carioca/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = true; target = null; emoji = '🃏'; paint(); }
     else if (/pedro|chinch|escoba|generala|cartas/i.test(v)){ el.dataset.sugerido = '1'; mode = 'rondas'; lowest = false; target = null; emoji = '🃏'; paint(); }
   };
